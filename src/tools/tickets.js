@@ -109,9 +109,10 @@ import { z } from 'zod';
           group_id: z.coerce.number().optional().describe("New group ID for the ticket"),
           type: z.enum(["problem", "incident", "question", "task"]).optional().describe("Updated ticket type"),
           tags: z.array(z.string()).optional().describe("Updated tags for the ticket"),
-          collaborator_ids: z.array(z.coerce.number()).optional().describe("Array of user IDs to add as CC/collaborators on the ticket")
+          collaborator_ids: z.array(z.coerce.number()).optional().describe("Array of user IDs to add as CC/collaborators on the ticket"),
+          custom_fields: z.array(z.object({ id: z.coerce.number(), value: z.any() })).optional().describe("Array of custom field objects with id and value to update on the ticket")
         },
-        handler: async ({ id, subject, comment, internal, priority, status, assignee_id, group_id, type, tags, collaborator_ids }) => {
+        handler: async ({ id, subject, comment, internal, priority, status, assignee_id, group_id, type, tags, collaborator_ids, custom_fields }) => {
           try {
             const ticketData = {};
 
@@ -124,6 +125,7 @@ import { z } from 'zod';
             if (type !== undefined) ticketData.type = type;
             if (tags !== undefined) ticketData.tags = tags;
             if (collaborator_ids !== undefined) ticketData.collaborator_ids = collaborator_ids;
+            if (custom_fields !== undefined) ticketData.custom_fields = custom_fields;
             
             const result = await zendeskClient.updateTicket(id, ticketData);
             return {
