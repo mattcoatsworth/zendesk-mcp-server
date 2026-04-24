@@ -1,132 +1,99 @@
-# Zendesk API MCP Server
+# Zendesk MCP Server
 
-    A comprehensive Model Context Protocol (MCP) server for interacting with the Zendesk API. This server provides tools and resources for managing Zendesk Support, Talk, Chat, and Guide products.
+Hardened Zendesk MCP server for tickets, Help Center articles, search, and release note creation. This fork keeps the tool surface intentionally small, supports local `stdio` plus remote Streamable HTTP, and can target either production or sandbox Zendesk per request.
 
-    ## Features
+## Highlights
 
-    - Complete coverage of Zendesk API functionality
-    - Tools for managing tickets, users, organizations, and more
-    - Resources for accessing Zendesk API documentation
-    - Secure authentication with Zendesk API tokens
+- Reduced tool surface from the original broad Zendesk fork to `10` focused tools
+- No delete operations
+- Per-user auth via request `Authorization` header, with `.env` fallback for local use
+- Dynamic Zendesk targeting via `zendesk-subdomain` or `zendesk-base-url`
+- Ticket and article responses include direct Zendesk URLs
+- Dependency audit clean: `0` vulnerabilities
+- Azure Container Apps deployment scripts and GitHub Actions included
 
-    ## Getting Started
+## Available Tools
 
-    ### Prerequisites
+| Tool | Type | Description |
+|------|------|-------------|
+| `list_tickets` | Read | List tickets with pagination and optional status targeting |
+| `get_ticket` | Read | Get a ticket by ID |
+| `create_ticket` | Write | Create a ticket |
+| `update_ticket` | Write | Update a ticket |
+| `list_articles` | Read | List Help Center articles |
+| `get_article` | Read | Get an article by ID |
+| `create_article` | Write | Create an article |
+| `update_article` | Write | Update an article |
+| `search` | Read | Search tickets, articles, or all supported Zendesk content |
+| `create_release_note` | Write | Create a Help Center release note from structured markdown |
 
-    - Node.js 14 or higher
-    - A Zendesk account with API access
+## Quick Start
 
-    ### Installation
+### Local `stdio`
 
-    1. Clone this repository
-    2. Install dependencies:
-       ```
-       npm install
-       ```
-    3. Create a `.env` file with your Zendesk credentials:
-       ```
-       ZENDESK_SUBDOMAIN=your-subdomain
-       ZENDESK_EMAIL=your-email@example.com
-       ZENDESK_API_TOKEN=your-api-token
-       ```
+```bash
+cp .env.example .env
+npm install
+npm start
+```
 
-    ### Running the Server
+### Local Streamable HTTP
 
-    Start the server:
-    ```
-    npm start
-    ```
+```bash
+cp .env.example .env
+npm install
+npm run start:http
+```
 
-    For development with auto-restart:
-    ```
-    npm run dev
-    ```
+Health check: `http://localhost:8000/health`
 
-    ### Testing with MCP Inspector
+## Configuration
 
-    Test the server using the MCP Inspector:
-    ```
-    npm run inspect
-    ```
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ZENDESK_SUBDOMAIN` | unset | Default Zendesk subdomain |
+| `ZENDESK_BASE_URL` | unset | Alternative to `ZENDESK_SUBDOMAIN`, for example `https://company.zendesk.com` |
+| `ZENDESK_EMAIL` | unset | Zendesk agent email for local fallback auth |
+| `ZENDESK_API_TOKEN` | unset | Zendesk API token for local fallback auth |
+| `MCP_TRANSPORT` | `stdio` | `stdio` or `http` |
+| `MCP_HTTP_PORT` | `8000` | HTTP port |
+| `MCP_HTTP_HOST` | `0.0.0.0` | HTTP bind host |
+| `DISABLED_TOOLS` | empty | Comma-separated tools to disable |
+| `ZENDESK_RATE_LIMIT` | `200` | Max Zendesk API calls per minute |
 
-    ## Available Tools
+## Dynamic Targeting
 
-    ### Tickets
-    - `list_tickets`: List tickets in Zendesk
-    - `get_ticket`: Get a specific ticket by ID
-    - `create_ticket`: Create a new ticket
-    - `update_ticket`: Update an existing ticket
-    - `delete_ticket`: Delete a ticket
+For remote clients such as Copilot Studio, send one of these headers on each request:
 
-    ### Users
-    - `list_users`: List users in Zendesk
-    - `get_user`: Get a specific user by ID
-    - `create_user`: Create a new user
-    - `update_user`: Update an existing user
-    - `delete_user`: Delete a user
+- `zendesk-subdomain: your-subdomain`
+- `zendesk-base-url: https://your-subdomain.zendesk.com`
 
-    ### Organizations
-    - `list_organizations`: List organizations in Zendesk
-    - `get_organization`: Get a specific organization by ID
-    - `create_organization`: Create a new organization
-    - `update_organization`: Update an existing organization
-    - `delete_organization`: Delete an organization
+The server also accepts `x-zendesk-subdomain` and `x-zendesk-base-url`.
 
-    ### Groups
-    - `list_groups`: List agent groups in Zendesk
-    - `get_group`: Get a specific group by ID
-    - `create_group`: Create a new agent group
-    - `update_group`: Update an existing group
-    - `delete_group`: Delete a group
+If neither header is present, the server uses `ZENDESK_SUBDOMAIN` or `ZENDESK_BASE_URL` from the environment.
 
-    ### Macros
-    - `list_macros`: List macros in Zendesk
-    - `get_macro`: Get a specific macro by ID
-    - `create_macro`: Create a new macro
-    - `update_macro`: Update an existing macro
-    - `delete_macro`: Delete a macro
+## Tests
 
-    ### Views
-    - `list_views`: List views in Zendesk
-    - `get_view`: Get a specific view by ID
-    - `create_view`: Create a new view
-    - `update_view`: Update an existing view
-    - `delete_view`: Delete a view
+```bash
+npm run test:targeting
+npm run test:regression
+```
 
-    ### Triggers
-    - `list_triggers`: List triggers in Zendesk
-    - `get_trigger`: Get a specific trigger by ID
-    - `create_trigger`: Create a new trigger
-    - `update_trigger`: Update an existing trigger
-    - `delete_trigger`: Delete a trigger
+## Connector
 
-    ### Automations
-    - `list_automations`: List automations in Zendesk
-    - `get_automation`: Get a specific automation by ID
-    - `create_automation`: Create a new automation
-    - `update_automation`: Update an existing automation
-    - `delete_automation`: Delete an automation
+Power Platform connector assets live in `connector/`. See `connector/README.md` for per-user auth and sandbox/prod configuration.
 
-    ### Search
-    - `search`: Search across Zendesk data
+## Azure Deployment
 
-    ### Help Center
-    - `list_articles`: List Help Center articles
-    - `get_article`: Get a specific Help Center article by ID
-    - `create_article`: Create a new Help Center article
-    - `update_article`: Update an existing Help Center article
-    - `delete_article`: Delete a Help Center article
+The checked-in scripts and workflow are aligned to the current live deployment:
 
-    ### Talk
-    - `get_talk_stats`: Get Zendesk Talk statistics
+- Resource group: `fourth-ai-prod`
+- Managed environment: `fourth-ai-env`
+- Container registry: `fourthzendeskmcp`
+- Container app: `fourth-zendesk-mcp-server`
 
-    ### Chat
-    - `list_chats`: List Zendesk Chat conversations
+Use `deployment/azure/scripts/2-build-and-deploy.sh` for manual deploys or `.github/workflows/release.yml` for tagged releases.
 
-    ## Available Resources
+## Security
 
-    - `zendesk://docs/{section}`: Access documentation for different sections of the Zendesk API
-
-    ## License
-
-    MIT
+See `SECURITY_REPORT.md` for the current security summary and remediation history.

@@ -1,0 +1,55 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Fourth Zendesk MCP (Dev)",
+    "description": "Zendesk MCP Server developed by Fourth — sandbox (hotschedules1626093811.zendesk.com)",
+    "version": "2.0.0"
+  },
+  "host": "fourth-zendesk-mcp-server.bluewave-95f931ef.northeurope.azurecontainerapps.io",
+  "basePath": "/",
+  "schemes": ["https"],
+  "paths": {
+    "/mcp/dev": {
+      "post": {
+        "parameters": [
+          {
+            "name": "zendesk-subdomain",
+            "in": "header",
+            "type": "string",
+            "required": false,
+            "description": "Optional per-request Zendesk subdomain, for example: fourthsandbox"
+          },
+          {
+            "name": "zendesk-base-url",
+            "in": "header",
+            "type": "string",
+            "required": false,
+            "description": "Optional per-request Zendesk base URL, for example: https://fourthsandbox.zendesk.com"
+          },
+          {
+            "name": "zendesk-environment",
+            "in": "header",
+            "type": "string",
+            "required": false,
+            "description": "Environment: 'dev' for sandbox, 'prod' for production (default: prod)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Immediate Response" }
+        },
+        "x-ms-agentic-protocol": "mcp-streamable-1.0",
+        "operationId": "InvokeServer",
+        "summary": "Fourth Zendesk MCP (Dev)",
+        "description": "Zendesk MCP Server developed by Fourth — sandbox (hotschedules1626093811.zendesk.com)"
+      }
+    }
+  },
+  "securityDefinitions": {
+    "api_key": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [{ "api_key": [] }]
+}
